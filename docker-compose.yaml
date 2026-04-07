@@ -1,44 +1,45 @@
-version: '2'
+version: '3.8'
 
 services:
   mongo-db:
     image: mongo
+    container_name: mongo-db
     ports:
-      - 27017:27017
+      - "27017:27017"
     environment:
-      - MONGO_INITDB_ROOT_USERNAME=mongoadmin 
-      - MONGO_INITDB_ROOT_PASSWORD=secret 
-      - MONGO_INITDB_DATABASE=my_db
+      MONGO_INITDB_ROOT_USERNAME: mongoadmin
+      MONGO_INITDB_ROOT_PASSWORD: secret
+      MONGO_INITDB_DATABASE: my_db
 
   user-api:
-    build: ./user-api
+    image: pcabdur/user-api
     ports:
-      - 1004:1004
+      - "1004:1004"
     environment:
-      - MONGO_URL=mongodb://mongoadmin:secret@machine-ip:27017/?retryWrites=true&w=majority
-      - ADMIN_EMAIL=admin@deekshithsn.co.in
+      MONGO_URL: mongodb://mongoadmin:secret@mongo-db:27017/?retryWrites=true&w=majority
+      ADMIN_EMAIL: admin@deekshithsn.co.in
     depends_on:
       - mongo-db
 
   admin-api:
-    build: ./admin-api
+    image: pcabdur/admin-api
     ports:
-      - 1005:1004
+      - "1005:1004"
     environment:
-      - MONGO_URL=mongodb://mongoadmin:secret@machine-ip:27017/?retryWrites=true&w=majority
+      MONGO_URL: mongodb://mongoadmin:secret@mongo-db:27017/?retryWrites=true&w=majority
     depends_on:
       - mongo-db
 
   user-ui:
-    build: ./user-ui
+    image: pcabdur/user-ui
     ports:
-      - 3000:3000 
+      - "3002:3000"
     depends_on:
       - user-api
 
   admin-ui:
-    build: ./admin-ui
+    image: pcabdur/admin-ui
     ports:
-      - 3001:3000
+      - "3001:3000"
     depends_on:
       - admin-api
